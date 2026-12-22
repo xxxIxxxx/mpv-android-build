@@ -51,7 +51,7 @@ jobs:
           # 1. 更新 depinfo 标识为带 -bvc2，确保 prefix 本地缓存及 actions/cache 与官方原版隔离
           sed -i 's/^ci_tarball="\(.*\)\.tgz"$/ci_tarball="\1-bvc2.tgz"/' buildscripts/include/depinfo.sh
 
-          # 2. 在 download-deps.sh 克隆 FFmpeg 官方 tag (n9.0.2) 后注入 ByteVC2 补丁
+          # 2. 在 download-deps.sh 克隆 FFmpeg 官方 tag (n9.1) 后注入 ByteVC2 补丁
           python3 -c "
           with open('buildscripts/include/download-deps.sh', 'r') as f:
               content = f.read()
@@ -60,6 +60,21 @@ jobs:
           assert target in content, 'Target git clone ffmpeg block not found in download-deps.sh'
           with open('buildscripts/include/download-deps.sh', 'w') as f:
               f.write(content.replace(target, replacement))
+          "
+
+      - name: Fix mbedtls PIC for armv7l
+        run: |
+          cd upstream
+          # NDK r30 + mbedtls 3.6.8 静态库在 armv7l 下默认未启用 -fPIC，
+          # 链接进 libmpv.so 时会触发 R_ARM_REL32 重定位错误。
+          python3 -c "
+          with open('buildscripts/scripts/mbedtls.sh', 'r') as f:
+              content = f.read()
+          target = 'make \"\${opts[@]}\" -j\$cores no_test'
+          replacement = 'export CFLAGS=\"\${CFLAGS:--O2} -fPIC\"\n' + target
+          assert target in content, 'Target make command not found in mbedtls.sh'
+          with open('buildscripts/scripts/mbedtls.sh', 'w') as f:
+              f.write(content.replace(target, replacement, 1))
           "
 
       - name: Export env vars
@@ -71,8 +86,8 @@ jobs:
         uses: actions/cache@v4
         with:
           path: upstream/gh-cache/
-          # 升级前缀为 bvc2-patch-x86x64，确保不命中缺少 bytevc2 的旧依赖缓存
-          key: "bvc2-patch-x86x64-${{ env.CACHE_IDENTIFIER }}"
+          # 升级前缀为 bvc2-patch-x86x64-pic，确保不命中缺少 bytevc2 或未启用 mbedtls -fPIC 的旧缓存
+          key: "bvc2-patch-x86x64-pic-${{ env.CACHE_IDENTIFIER }}"
           enableCrossOsArchive: true
 
       - name: Install build tools

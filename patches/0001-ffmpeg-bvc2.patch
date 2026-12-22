@@ -1,8 +1,8 @@
 diff --git a/configure b/configure
-index 374bd5c..2a0b325 100755
+index f5e1fbb..7cc75a8 100755
 --- a/configure
 +++ b/configure
-@@ -2749,6 +2749,7 @@ CONFIG_EXTRA="
+@@ -2692,6 +2692,7 @@ CONFIG_EXTRA="
      cbs_apv_lavf
      cbs_av1
      cbs_av1_lavf
@@ -10,7 +10,7 @@ index 374bd5c..2a0b325 100755
      cbs_h264
      cbs_h265
      cbs_h266
-@@ -3070,6 +3071,7 @@ threads_if_any="$THREADS_LIST"
+@@ -3016,6 +3017,7 @@ threads_if_any="$THREADS_LIST"
  # subsystems
  cbs_apv_select="cbs"
  cbs_av1_select="cbs"
@@ -18,7 +18,7 @@ index 374bd5c..2a0b325 100755
  cbs_h264_select="cbs"
  cbs_h265_select="cbs"
  cbs_h266_select="cbs"
-@@ -3163,6 +3165,7 @@ av1_decoder_select="cbs_av1 itut_t35"
+@@ -3110,6 +3112,7 @@ av1_decoder_select="cbs_av1 itut_t35"
  bink_decoder_select="blockdsp hpeldsp"
  binkaudio_dct_decoder_select="wma_freqs"
  binkaudio_rdft_decoder_select="wma_freqs"
@@ -27,10 +27,10 @@ index 374bd5c..2a0b325 100755
  clearvideo_decoder_select="idctdsp"
  cllc_decoder_select="bswapdsp"
 diff --git a/libavcodec/Makefile b/libavcodec/Makefile
-index 95ba308..922ec4d 100644
+index 2ea4f94..00d9264 100644
 --- a/libavcodec/Makefile
 +++ b/libavcodec/Makefile
-@@ -88,6 +88,7 @@ OBJS-$(CONFIG_CABAC)                   += cabac.o
+@@ -90,6 +90,7 @@ OBJS-$(CONFIG_CABAC)                   += cabac.o
  OBJS-$(CONFIG_CBS)                     += cbs.o cbs_bsf.o
  OBJS-$(CONFIG_CBS_APV)                 += cbs_apv.o
  OBJS-$(CONFIG_CBS_AV1)                 += cbs_av1.o
@@ -38,7 +38,7 @@ index 95ba308..922ec4d 100644
  OBJS-$(CONFIG_CBS_H264)                += cbs_h264.o cbs_h2645.o cbs_sei.o h2645_parse.o
  OBJS-$(CONFIG_CBS_H265)                += cbs_h265.o cbs_h2645.o cbs_sei.o h2645_parse.o
  OBJS-$(CONFIG_CBS_H266)                += cbs_h266.o cbs_h2645.o cbs_sei.o h2645_parse.o
-@@ -302,6 +303,7 @@ OBJS-$(CONFIG_BMV_AUDIO_DECODER)       += bmvaudio.o
+@@ -304,6 +305,7 @@ OBJS-$(CONFIG_BMV_AUDIO_DECODER)       += bmvaudio.o
  OBJS-$(CONFIG_BMV_VIDEO_DECODER)       += bmvvideo.o
  OBJS-$(CONFIG_BONK_DECODER)            += bonk.o
  OBJS-$(CONFIG_BRENDER_PIX_DECODER)     += brenderpix.o
@@ -47,10 +47,10 @@ index 95ba308..922ec4d 100644
  OBJS-$(CONFIG_CAVS_DECODER)            += cavs.o cavsdec.o cavsdsp.o \
                                            cavsdata.o
 diff --git a/libavcodec/allcodecs.c b/libavcodec/allcodecs.c
-index 47eded2..1b9edf2 100644
+index b12dcc4..e7ec1ef 100644
 --- a/libavcodec/allcodecs.c
 +++ b/libavcodec/allcodecs.c
-@@ -69,6 +69,7 @@ extern const FFCodec ff_bmp_encoder;
+@@ -70,6 +70,7 @@ extern const FFCodec ff_bmp_encoder;
  extern const FFCodec ff_bmp_decoder;
  extern const FFCodec ff_bmv_video_decoder;
  extern const FFCodec ff_brender_pix_decoder;
@@ -87,7 +87,7 @@ index 3a9dbad..13b8daa 100644
      AV_CODEC_ID_H264,
  #endif
 diff --git a/libavcodec/cbs_h266.c b/libavcodec/cbs_h266.c
-index 8c92b4f..32aeec8 100644
+index f0782c8..ab02302 100644
 --- a/libavcodec/cbs_h266.c
 +++ b/libavcodec/cbs_h266.c
 @@ -249,6 +249,34 @@ static int FUNC_H266(name) args
@@ -125,7 +125,7 @@ index 8c92b4f..32aeec8 100644
  static int cbs_h266_split_fragment(CodedBitstreamContext *ctx,
                                     CodedBitstreamFragment *frag,
                                     int header)
-@@ -807,3 +835,19 @@ const CodedBitstreamType ff_cbs_type_h266 = {
+@@ -817,3 +845,19 @@ const CodedBitstreamType ff_cbs_type_h266 = {
      .flush             = &cbs_h266_flush,
      .close             = &cbs_h266_close,
  };
@@ -168,10 +168,10 @@ index 2af8075..8bff21f 100644
  extern const CodedBitstreamType CBS_FUNC(type_h265);
  extern const CodedBitstreamType CBS_FUNC(type_h266);
 diff --git a/libavcodec/cbs_sei.c b/libavcodec/cbs_sei.c
-index f354a10..d9a63f4 100644
+index 4f04b9f..8a6a167 100644
 --- a/libavcodec/cbs_sei.c
 +++ b/libavcodec/cbs_sei.c
-@@ -687,6 +687,7 @@ const SEIMessageTypeDescriptor *ff_cbs_sei_find_type(CodedBitstreamContext *ctx,
+@@ -684,6 +684,7 @@ const SEIMessageTypeDescriptor *ff_cbs_sei_find_type(CodedBitstreamContext *ctx,
          codec_list = ff_cbs_sei_h265_types;
          break;
  #endif
@@ -180,12 +180,12 @@ index f354a10..d9a63f4 100644
          codec_list = cbs_sei_h274_types;
          break;
 diff --git a/libavcodec/codec_desc.c b/libavcodec/codec_desc.c
-index 81c095b..c901c22 100644
+index 70d8df7..761abc1 100644
 --- a/libavcodec/codec_desc.c
 +++ b/libavcodec/codec_desc.c
-@@ -1992,6 +1992,14 @@ static const AVCodecDescriptor codec_descriptors[] = {
-         .props     = AV_CODEC_PROP_LOSSY | AV_CODEC_PROP_LOSSLESS,
-         .mime_types= MT("image/webp"),
+@@ -2016,6 +2016,14 @@ static const AVCodecDescriptor codec_descriptors[] = {
+         .long_name = NULL_IF_CONFIG_SMALL("Infinity IMM6"),
+         .props     = AV_CODEC_PROP_LOSSY | AV_CODEC_PROP_REORDER,
      },
 +    {
 +        .id        = AV_CODEC_ID_BVC2,
@@ -199,13 +199,13 @@ index 81c095b..c901c22 100644
      /* various PCM "codecs" */
      {
 diff --git a/libavcodec/codec_id.h b/libavcodec/codec_id.h
-index 668a068..7cf60d7 100644
+index a4e8e30..de631f2 100644
 --- a/libavcodec/codec_id.h
 +++ b/libavcodec/codec_id.h
-@@ -324,6 +324,7 @@ enum AVCodecID {
-     AV_CODEC_ID_PRORES_RAW,
-     AV_CODEC_ID_JPEGXS,
-     AV_CODEC_ID_WEBP_ANIM,
+@@ -327,6 +327,7 @@ enum AVCodecID {
+     AV_CODEC_ID_ASTC,
+     AV_CODEC_ID_RW2,
+     AV_CODEC_ID_IMM6,
 +    AV_CODEC_ID_BVC2,
  
      /* various PCM "codecs" */
@@ -260,10 +260,10 @@ index 10125ff..6a15ff2 100644
                                          vvc/dsp.o           \
                                          vvc/cabac.o         \
 diff --git a/libavcodec/vvc/dec.c b/libavcodec/vvc/dec.c
-index f7c51f0..ee6ea71 100644
+index b2dcc85..689522f 100644
 --- a/libavcodec/vvc/dec.c
 +++ b/libavcodec/vvc/dec.c
-@@ -1273,7 +1273,7 @@ static av_cold int vvc_decode_init(AVCodecContext *avctx)
+@@ -1291,7 +1291,7 @@ static av_cold int vvc_decode_init(AVCodecContext *avctx)
  
      s->avctx = avctx;
  
@@ -272,7 +272,7 @@ index f7c51f0..ee6ea71 100644
      if (ret)
          return ret;
  
-@@ -1329,3 +1329,19 @@ const FFCodec ff_vvc_decoder = {
+@@ -1347,3 +1347,19 @@ const FFCodec ff_vvc_decoder = {
      NULL
      },
  };
@@ -305,7 +305,7 @@ index e4c0f33..739af52 100644
  #define CBS_H265 0
  #define CBS_H266 0
 diff --git a/libavformat/isom_tags.c b/libavformat/isom_tags.c
-index c0c239d..15073ff 100644
+index 06166c0..20a6e96 100644
 --- a/libavformat/isom_tags.c
 +++ b/libavformat/isom_tags.c
 @@ -119,6 +119,7 @@ const AVCodecTag ff_codec_movvideo_tags[] = {
